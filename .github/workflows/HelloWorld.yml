@@ -1,0 +1,25 @@
+name: HelloWorld                 # ワークフローの名前
+on: push                         # ワークフローが動作するトリガー、この記載ではpushしたときに動作する
+jobs:                            # jobの定義
+  hello-world:                   # jobのID
+    runs-on: ubuntu-latest       # ランナー（ジョブが動作するDocker Image）、今回はubuntuの最新のイメージを利用
+    steps:                       # ここからjobの中で実行されるコマンドですよーという意味
+      - name: Hello World        # stepは一つ一つ名前がつけることができます（つけておくとどこで失敗したのかがわかりやすくなります）
+        run: echo "Hello World"  # 実行されるコマンド、echoでHello Worldを表示
+      
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Create Changes
+        run: |
+          echo "This file was created by GitHub Actions" > generated-file.txt
+          
+      - name: Push to Repository
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add .
+          git diff --quiet && git diff --staged --quiet || git commit -m "Automated commit from GitHub Actions"
+          git push
